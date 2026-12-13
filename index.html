@@ -276,6 +276,11 @@ body {
 
 <body>
 
+<!-- BACKGROUND ENGAGEMENT MUSIC -->
+<audio id="backgroundMusic" autoplay loop preload="auto">
+    <source src="engagement_song.mp3" type="audio/mpeg">
+</audio>
+
 <!-- SVG MOTIFS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -830,6 +835,39 @@ const GALLERY = [
 const TARGET = new Date("2026-12-27T00:00:00+05:30");
 
 const $ = (s, r = document) => r.querySelector(s);
+
+document.addEventListener("DOMContentLoaded", function () {
+    const music = document.getElementById("backgroundMusic");
+
+    music.volume = 0.5;
+    music.loop = true;
+
+    let musicStarted = false;
+
+    function startMusic() {
+        if (musicStarted) return;
+
+        music.play()
+            .then(() => {
+                musicStarted = true;
+                document.removeEventListener("click", startMusic);
+                document.removeEventListener("touchstart", startMusic);
+                document.removeEventListener("keydown", startMusic);
+            })
+            .catch(error => {
+                console.log("Waiting for visitor interaction:", error.name);
+            });
+    }
+
+    // Attempt autoplay
+    startMusic();
+
+    // Start after the first visitor interaction
+    document.addEventListener("click", startMusic);
+    document.addEventListener("touchstart", startMusic);
+    document.addEventListener("keydown", startMusic);
+});
+
 
 
 /* ---------- CONTACT PHONE ---------- */
