@@ -850,21 +850,30 @@ document.addEventListener("DOMContentLoaded", function () {
         music.play()
             .then(() => {
                 musicStarted = true;
+                // Remove all interaction listeners
+                window.removeEventListener("scroll", startMusic);
                 document.removeEventListener("click", startMusic);
                 document.removeEventListener("touchstart", startMusic);
+                document.removeEventListener("touchmove", startMusic);
+                document.removeEventListener("pointerdown", startMusic);
                 document.removeEventListener("keydown", startMusic);
+                document.removeEventListener("wheel", startMusic);
             })
             .catch(error => {
-                console.log("Waiting for visitor interaction:", error.name);
+                console.log("Waiting for user interaction:", error.name);
             });
     }
 
-    // Attempt autoplay
+    // Try autoplay first
     startMusic();
 
-    // Start after the first visitor interaction
+    // Start music on any interaction
+    window.addEventListener("scroll", startMusic, { passive: true });
+    window.addEventListener("wheel", startMusic, { passive: true });
     document.addEventListener("click", startMusic);
-    document.addEventListener("touchstart", startMusic);
+    document.addEventListener("touchstart", startMusic, { passive: true });
+    document.addEventListener("touchmove", startMusic, { passive: true });
+    document.addEventListener("pointerdown", startMusic);
     document.addEventListener("keydown", startMusic);
 });
 
