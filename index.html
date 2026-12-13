@@ -843,36 +843,49 @@ document.addEventListener("DOMContentLoaded", function () {
     music.loop = true;
 
     let musicStarted = false;
+    let musicStarting = false;
 
     function startMusic() {
-        if (musicStarted) return;
+        if (musicStarted || musicStarting) return;
+
+        musicStarting = true;
 
         music.play()
             .then(() => {
                 musicStarted = true;
-                // Remove all interaction listeners
-                window.removeEventListener("scroll", startMusic);
-                document.removeEventListener("click", startMusic);
-                document.removeEventListener("touchstart", startMusic);
-                document.removeEventListener("touchmove", startMusic);
-                document.removeEventListener("pointerdown", startMusic);
-                document.removeEventListener("keydown", startMusic);
-                document.removeEventListener("wheel", startMusic);
+                console.log("Engagement music started!");
+
+                removeListeners();
             })
             .catch(error => {
-                console.log("Waiting for user interaction:", error.name);
+                musicStarting = false;
+                console.log("Browser blocked music:", error.name);
             });
     }
 
-    // Try autoplay first
+    function removeListeners() {
+        window.removeEventListener("scroll", startMusic);
+        window.removeEventListener("wheel", startMusic);
+        document.removeEventListener("touchstart", startMusic);
+        document.removeEventListener("touchmove", startMusic);
+        document.removeEventListener("click", startMusic);
+        document.removeEventListener("pointerdown", startMusic);
+        document.removeEventListener("keydown", startMusic);
+    }
+
+    // Attempt autoplay
     startMusic();
 
-    // Start music on any interaction
-    window.addEventListener("scroll", startMusic, { passive: true });
+    // Mouse interactions
     window.addEventListener("wheel", startMusic, { passive: true });
-    document.addEventListener("click", startMusic);
+    window.addEventListener("scroll", startMusic, { passive: true });
+
+    // Mobile interactions
     document.addEventListener("touchstart", startMusic, { passive: true });
     document.addEventListener("touchmove", startMusic, { passive: true });
+
+    // Other interactions
+    document.addEventListener("click", startMusic);
     document.addEventListener("pointerdown", startMusic);
     document.addEventListener("keydown", startMusic);
 });
